@@ -17,7 +17,7 @@ param(
 $ErrorActionPreference = 'Stop'
 
 $ModName   = 'CombatActionsExt'
-$Version   = '0.9.6'
+$Version   = '0.9.7'
 $ScriptDir = $PSScriptRoot
 $GameDir   = if ($GameDirOverride) { $GameDirOverride } else { Split-Path -Parent $ScriptDir }
 if (-not $OutDir) { $OutDir = $GameDir }
@@ -252,6 +252,11 @@ Write-Host '      动作分类脚本自检通过（咬=def 反抗 / 扯衣=brat 
 if ($tweeText -match '\$_cae') { throw 'twee 里出现 $_cae 前缀变量（story 变量）——动作结算必须用临时变量 _cae*，否则读 undefined 会 TypeError' }
 if (-not $tweeText.Contains('_caeHasNPC') -or -not $tweeText.Contains('_caeNeedsNPC')) { throw 'combatActionsExtDo 缺少目标 NPC 守卫（_caeHasNPC / _caeNeedsNPC）' }
 Write-Host '      目标 NPC 守卫自检通过（不会读 undefined.vagina / 无 $_cae 前缀笔误）✓'
+if (-not $tweeText.Contains('$enemyarousalmax gt 0')) { throw 'twee 高潮拦截缺少 arousalmax gt 0 保护' }
+if (-not $tweeText.Contains('$leftarm is 0 or $rightarm isnot 0')) { throw 'twee 缺少「双臂被占住时仍显示高潮选项」分支' }
+if (-not $tweeText.Contains('$rightarm is 0 and $leftarm isnot 0')) { throw 'twee 缺少右手显示高潮选项分支' }
+if ($tweeText.Contains('$caeFightUsed is 1 and $enemyhealth gt 0')) { throw 'twee 高潮拦截不应再要求本场用过 mod 动作' }
+Write-Host '      高潮选项自检通过（不需要用过 mod 动作 / 手臂被占住也显示）✓'
 
 # ---- 3) 生成 boot.json ----
 Write-Host '[3/6] 生成 boot.json ...'

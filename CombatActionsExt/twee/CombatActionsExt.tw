@@ -1,6 +1,6 @@
 :: CombatActionsExt Widgets [widget]
 /* ============================================================================
-   CombatActionsExt v0.9.6 —— 战斗中性行为扩展（插入 / 脚部 / 原版式脱衣）
+   CombatActionsExt v0.9.7 —— 战斗中性行为扩展（插入 / 脚部 / 原版式脱衣）
    ----------------------------------------------------------------------------
    出现条件：战斗中（$combat is 1）、对方是人类（$enemytype is "man"）、非 stalk 位置，
              且对应部位已暴露：
@@ -95,12 +95,12 @@
 				<<if _caeNPC.vagina is 0 or _caeNPC.penis is 0>><<set _feetaction["脚趾插入"] to "caeFeetAnus">><</if>>
 			<</if>>
 		<</if>>
-		/* 高潮后的两个选项：继续 / 结束 */
+		/* 高潮后的两个选项：继续 / 结束（手臂被抓住/绑住时也要能选；v0.9.7） */
 		<<if $caeClimaxChoice is 1>>
-			<<if _caeSide is "left" and $leftarm is 0>>
+			<<if _caeSide is "left" and ($leftarm is 0 or $rightarm isnot 0)>>
 				<<set _leftaction["继续缠着"] to "caeClimaxContinue">>
 				<<set _leftaction["结束战斗"] to "caeEndFight">>
-			<<elseif _caeSide is "right" and $rightarm is 0>>
+			<<elseif _caeSide is "right" and $rightarm is 0 and $leftarm isnot 0>>
 				<<set _rightaction["继续缠着"] to "caeClimaxContinue">>
 				<<set _rightaction["结束战斗"] to "caeEndFight">>
 			<</if>>
@@ -115,7 +115,7 @@
 <<widget "combatActionsExtClimax">>
 	/* 在 actionsman 开头运行：拦截「敌人高潮即结束战斗」，改成提供继续/结束选项。
 	   必须早于 actionsman 里的 <<set _combatend to ...>>（其中含 $enemyarousal gte $enemyarousalmax 条件）。 */
-	<<if $combat is 1 and $enemytype is "man" and $caeFightUsed is 1 and $enemyhealth gt 0 and $enemyarousal gte $enemyarousalmax and $caeClimaxChoice isnot 1>>
+	<<if $combat is 1 and $enemytype is "man" and $enemyhealth gt 0 and $enemyarousalmax gt 0 and $enemyarousal gte $enemyarousalmax and $caeClimaxChoice isnot 1>>
 		<<set $caeClimaxChoice to 1>>
 		<<set $enemyarousal to ($enemyarousalmax / 2)>>
 		<<for _caeC = 0; _caeC < $NPCList.length; _caeC++>>
